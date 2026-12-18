@@ -1,0 +1,28 @@
+$ResourceGroup = ""
+$AppName = ""
+
+    .\downloadDBScript.ps1 -ResourceGroup $ResourceGroup -AppName $AppName
+    .\downloadWwwroot.ps1 -ResourceGroup $ResourceGroup -AppName $AppName `
+        -OpenKuduAccess -OutputPath '.\wpcontent.zip'
+
+        .\downloadWwwroot.ps1 -ResourceGroup $ResourceGroup -AppName $AppName `
+  -OpenKuduAccess -InstallZipTools -OutputPath '.\wpcontent.zip'
+
+
+.\downloadDBScript.ps1 -ResourceGroup $ResourceGroup -AppName $AppName -CopyToHome
+
+
+  .\downloadWwwroot.ps1 -ResourceGroup $ResourceGroup -AppName $AppName `
+  -OpenKuduAccess -InstallZipTools -CopyToHome `
+  -TunnelTimeoutSeconds 300 -OutputPath '.\wpcontent.zip'
+
+
+# download both wwwroot and database with copy to home and skip local download
+
+  .\downloadWwwroot.ps1 -ResourceGroup $ResourceGroup -AppName $AppName `
+  -OpenKuduAccess -InstallZipTools -CopyToHome -SkipLocalDownload `
+  -TunnelTimeoutSeconds 300
+
+
+  .\downloadDBScript.ps1 -ResourceGroup $ResourceGroup -AppName $AppName -CopyToHome -SkipLocalDownload `
+  -TunnelTimeoutSeconds 300 -SkipLocalDownload

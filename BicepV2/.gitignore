@@ -1,0 +1,5 @@
+# Deployment parameter files may contain environment configuration and secrets.
+
+
+# Local planning notes.
+/plan*.md

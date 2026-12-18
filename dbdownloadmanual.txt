@@ -1,0 +1,91 @@
+# install azcopy
+cd /tmp
+
+curl -fL https://aka.ms/downloadazcopy-v10-linux \
+    -o azcopy.tar.gz
+
+tar -xzf azcopy.tar.gz
+
+cp ./azcopy_linux_amd64_*/azcopy /usr/local/bin/
+
+chmod +x /usr/local/bin/azcopy
+
+azcopy --version
+
+# example command 
+azcopy copy \
+    "/home/site/wwwroot" \
+    "https://yourstorageaccount.blob.core.windows.net/wordpress-migration" \
+    --recursive=true
+
+
+# download WordPress database manually using mysqldump
+
+(
+set -euo pipefail
+umask 077
+cd /home/site/wwwroot
+
+database=$(wp eval 'echo DB_NAME;' --skip-plugins --skip-themes --allow-root)
+test -n "$database"
+
+password=$(bash /usr/local/bin/fetch-mysql-access-token.sh)
+test -n "$password"
+export MYSQL_ENABLE_CLEARTEXT_PLUGIN=1
+
+if [[ "$(mysqldump --version)" == *MariaDB* ]]; then
+    tls=(--ssl --ssl-verify-server-cert --ssl-ca=/etc/ssl/certs/ca-certificates.crt)
+else
+    tls=(--ssl-mode=REQUIRED --set-gtid-purged=OFF)
+fi
+
+file="/home/wordpress-$(date -u +%Y%m%d-%H%M%S).sql"
+set -o noclobber
+echo "Exporting to: $file"
+
+MYSQL_PWD="$password" mysqldump \
+    --host="${DATABASE_HOST:?DATABASE_HOST is missing}" \
+    --user="${DATABASE_USERNAME:?DATABASE_USERNAME is missing}" \
+    "${tls[@]}" \
+    --single-transaction --quick --hex-blob --no-tablespaces \
+    -- "$database" > "$file"
+
+unset password MYSQL_ENABLE_CLEARTEXT_PLUGIN
+test -s "$file"
+echo "Export completed: $file"
+)
+
+
+
+(
+set -euo pipefail
+umask 077
+cd /home/site/wwwroot
+
+: "${DATABASE_HOST:?DATABASE_HOST is missing}"
+: "${DATABASE_USERNAME:?DATABASE_USERNAME is missing}"
+: "${DATABASE_PASSWORD:?DATABASE_PASSWORD is missing or empty}"
+
+database=$(wp eval 'echo DB_NAME;' --skip-plugins --skip-themes --allow-root)
+test -n "$database"
+
+if [[ "$(mysqldump --version)" == *MariaDB* ]]; then
+    tls=(--ssl --ssl-verify-server-cert --ssl-ca=/etc/ssl/certs/ca-certificates.crt)
+else
+    tls=(--ssl-mode=REQUIRED --set-gtid-purged=OFF)
+fi
+
+file="/home/wordpress-$(date -u +%Y%m%d-%H%M%S).sql"
+set -o noclobber
+echo "Exporting to: $file"
+
+MYSQL_PWD="$DATABASE_PASSWORD" mysqldump \
+    --host="$DATABASE_HOST" \
+    --user="$DATABASE_USERNAME" \
+    "${tls[@]}" \
+    --single-transaction --quick --hex-blob --no-tablespaces \
+    -- "$database" > "$file"
+
+test -s "$file"
+echo "Export completed: $file"
+)

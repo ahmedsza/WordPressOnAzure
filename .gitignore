@@ -1,0 +1,31 @@
+# Database exports and migration archives
+*.sql
+*.sql.gz
+*.zip
+
+# Local deployment parameters; keep shareable examples
+*.parameters.json
+!*.parameters.sample.json
+
+# Local credentials and environment settings
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.pfx
+*.p12
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+*~
+
+# Editor and operating system files
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
